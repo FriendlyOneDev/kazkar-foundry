@@ -1,0 +1,22 @@
+{
+  "KAZKAR": {
+    "Button": "Import from Kazkar",
+    "Title": "Import from Kazkar.ai",
+    "Campaign": "Campaign",
+    "ImportSessions": "Session chronicles",
+    "ImportLore": "Lore wiki (NPCs, places, items, factions)",
+    "Hint": "Re-running the import updates entries it created earlier. Pages you add yourself are kept.",
+    "Import": "Import",
+    "Importing": "Importing from Kazkar…",
+    "Done": "Kazkar: imported {sessions} sessions and {entities} lore entries for {campaign}.",
+    "NoKey": "Add your Kazkar key first. Create one at Dashboard → Connections on kazkar.ai (read-only is enough), then paste it in the module settings.",
+    "OpenSettings": "Open settings",
+    "NoCampaigns": "Kazkar: no campaigns found for this key.",
+    "Settings": {
+      "ApiKey": "Kazkar key",
+      "ApiKeyHint": "Personal key from kazkar.ai → Dashboard → Connections. Stored in this browser only.",
+      "PlayersCanSee": "Players can view imported entries",
+      "PlayersCanSeeHint": "New entries get Observer permission for everyone. Off: GM only."
+    }
+  }
+}

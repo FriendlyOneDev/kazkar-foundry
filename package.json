@@ -1,0 +1,9 @@
+{
+  "name": "kazkar-foundry",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "build": "rm -f kazkar.zip && zip -rq kazkar.zip module.json scripts styles lang LICENSE README.md"
+  }
+}

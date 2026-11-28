@@ -1,0 +1,42 @@
+{
+  "campaign": { "id": "4e7247a2-9fc2-4cc2-8560-7e7bf004f199", "name": "goblins' secret", "system": null },
+  "sessions": [
+    { "id": "9f1ec8d7-a6e9-41ec-a244-4cca3dde93a1", "started_at": "2026-11-18T14:36:53Z", "status": "failed", "recap_title": null },
+    { "id": "32add91c-f311-42d5-8d0d-7a6372c0c968", "started_at": "2026-02-17T14:42:26Z", "status": "completed", "recap_title": "Under a Cracked Lens, a River Turns Pirate" }
+  ],
+  "recaps": {
+    "32add91c-f311-42d5-8d0d-7a6372c0c968": {
+      "id": "32add91c-f311-42d5-8d0d-7a6372c0c968",
+      "started_at": "2026-02-17T14:42:26Z",
+      "title": "Under a Cracked Lens, a River Turns Pirate",
+      "narrative": "Smoke from the funeral pyre curled over Goblin Camp.\n\nThey slipped out under night <toward> the Human Settlement.",
+      "highlights": ["@[Scribs](16bfa782-b797-4ca4-8965-7b932232628d) turned the @[Cracked Monocle](1518ac42-faf0-4f87-b236-70736f1bed5f) into a key."],
+      "epilogue": "Scribs and Pex alive, unseen, and temporarily victorious.",
+      "bullet_summary": {
+        "key_events": ["@[Pex](9a912a05-8512-4090-bd9f-557af5e822ca) stole the Gold Hoard"],
+        "action_items": ["Retrieve the hidden gold"],
+        "combat_highlights": []
+      }
+    }
+  },
+  "entities": [
+    { "id": "9a912a05-8512-4090-bd9f-557af5e822ca", "entity_type": "character", "name": "Pex", "aliases": ["Пекс", "camp cook"], "status": "active",
+      "description": "Pex is a strong, practical goblin.", "properties": { "race": "goblin", "class": "unknown", "image_url": "/avatars/portraits/047.webp" } },
+    { "id": "16bfa782-b797-4ca4-8965-7b932232628d", "entity_type": "character", "name": "Scribs", "aliases": [], "status": "active",
+      "description": "Scribs is a goblin scout.", "properties": {} },
+    { "id": "3dc7c376-51bb-4800-8b1b-82e411843dc4", "entity_type": "item", "name": "Bark-map", "aliases": [], "status": "active",
+      "description": "A crude map.", "properties": {} }
+  ],
+  "relations": {
+    "9a912a05-8512-4090-bd9f-557af5e822ca": [
+      { "source_entity_id": "9a912a05-8512-4090-bd9f-557af5e822ca", "target_entity_id": "3dc7c376-51bb-4800-8b1b-82e411843dc4", "relation_type": "owns", "description": null },
+      { "source_entity_id": "16bfa782-b797-4ca4-8965-7b932232628d", "target_entity_id": "9a912a05-8512-4090-bd9f-557af5e822ca", "relation_type": "friend_of", "description": "Close partners." },
+      { "source_entity_id": "9a912a05-8512-4090-bd9f-557af5e822ca", "target_entity_id": "ebfdd592-ffcb-4ab4-a9df-12bf3f0751f9", "relation_type": "killed", "description": "Killed the dog." }
+    ]
+  },
+  "timeline": {
+    "9a912a05-8512-4090-bd9f-557af5e822ca": [
+      { "session_id": "32add91c-f311-42d5-8d0d-7a6372c0c968", "update_text": "Gained a magical gold earring." }
+    ]
+  }
+}
