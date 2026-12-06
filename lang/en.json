@@ -12,11 +12,19 @@
     "NoKey": "Add your Kazkar key first. Create one at Dashboard → Connections on kazkar.ai (read-only is enough), then paste it in the module settings.",
     "OpenSettings": "Open settings",
     "NoCampaigns": "Kazkar: no campaigns found for this key.",
+    "AskNoCampaign": "Ask a campaign first: open the Journal sidebar and Import from Kazkar, then try /kazkar <question>.",
+    "AskThinking": "Kazkar is thinking about: {question}",
+    "AskSources": "Sources",
+    "PushButton": "Push to Kazkar",
+    "PushNone": "Kazkar: no edited entries to push. Rename an entry or edit its Description page first.",
+    "PushDone": "Kazkar: pushed {count} edited entries back.",
     "Settings": {
       "ApiKey": "Kazkar key",
       "ApiKeyHint": "Personal key from kazkar.ai → Dashboard → Connections. Stored in this browser only.",
       "PlayersCanSee": "Players can view imported entries",
-      "PlayersCanSeeHint": "New entries get Observer permission for everyone. Off: GM only."
+      "PlayersCanSeeHint": "New entries get Observer permission for everyone. Off: GM only.",
+      "AutoPush": "Auto-push edits to Kazkar",
+      "AutoPushHint": "When on, renaming an imported entry or editing its Description page pushes the change back to Kazkar automatically. Off: use the 'Push to Kazkar' button. Needs a write-enabled key."
     }
   }
 }

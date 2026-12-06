@@ -1,8 +1,8 @@
 {
   "id": "kazkar",
   "title": "Kazkar.ai: Session Chronicles & Lore Wiki",
-  "description": "Import the session chronicles and lore wiki that Kazkar.ai writes from your recorded Discord sessions into Foundry journals: one entry per session, one per NPC, place, item and faction, cross-linked.",
-  "version": "1.0.0",
+  "description": "Import the session chronicles and lore wiki that Kazkar.ai writes from your recorded Discord sessions into Foundry journals: one entry per session, one per NPC, place, item and faction, cross-linked. Ask your campaign questions in chat, and push your edits back to the wiki.",
+  "version": "1.1.0",
   "authors": [
     { "name": "Kazkar.ai", "url": "https://kazkar.ai/integrations/foundry" }
   ],
@@ -20,5 +20,5 @@
   "readme": "https://github.com/FriendlyOneDev/kazkar-foundry#readme",
   "license": "https://github.com/FriendlyOneDev/kazkar-foundry/blob/main/LICENSE",
   "manifest": "https://github.com/FriendlyOneDev/kazkar-foundry/releases/latest/download/module.json",
-  "download": "https://github.com/FriendlyOneDev/kazkar-foundry/releases/download/v1.0.0/kazkar.zip"
+  "download": "https://github.com/FriendlyOneDev/kazkar-foundry/releases/download/v1.1.0/kazkar.zip"
 }

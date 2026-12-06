@@ -55,6 +55,47 @@ export function paragraphs(text, link) {
     .join("\n");
 }
 
+// Like richText but for Markdown source (no HTML escaping): @[Name](uuid) refs
+// become Foundry content links via `link`, or plain names when not imported.
+export function refsToLinks(text, link) {
+  let out = "";
+  let last = 0;
+  const s = String(text ?? "");
+  for (const m of s.matchAll(REF)) {
+    out += s.slice(last, m.index);
+    out += link?.(m[2], m[1]) ?? m[1];
+    last = m.index + m[0].length;
+  }
+  return out + s.slice(last);
+}
+
+const UUID_LINK = /@UUID\[JournalEntry\.([A-Za-z0-9]+)\](?:\{([^}]*)\})?/g;
+
+// Reverse of refsToLinks for push: Foundry journal links back to Kazkar @[Name](uuid)
+// refs, using docToKazkar (Foundry docId -> Kazkar entity id). Links to docs that
+// aren't Kazkar entities (scenes, the GM's own journals) fall back to their label.
+export function linksToRefs(markdown, docToKazkar) {
+  return String(markdown ?? "").replace(UUID_LINK, (full, docId, label) => {
+    const kid = docToKazkar.get(docId);
+    const name = label ?? "";
+    return kid ? `@[${name}](${kid})` : name || full;
+  });
+}
+
+// Small stable hash (djb2) to tell whether the GM edited an imported page since
+// import, without storing the whole text in a flag.
+export function hashText(text) {
+  let h = 5381;
+  const s = String(text ?? "");
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+
+// The editable description page's Markdown source (refs as Foundry links), or "".
+export function entityDescriptionMarkdown(entity, link) {
+  return entity.description ? refsToLinks(entity.description, link) : "";
+}
+
 function list(items, link) {
   if (!Array.isArray(items) || items.length === 0) return "";
   return `<ul>${items.map((i) => `<li>${richText(typeof i === "string" ? i : JSON.stringify(i), link)}</li>`).join("")}</ul>`;
@@ -107,6 +148,8 @@ export function imageUrl(entity) {
   return url.startsWith("/") ? `${SITE}${url}` : null;
 }
 
+// Read-only "Details" page: meta, relations and timeline. The description lives on
+// its own editable Markdown page (entityDescriptionMarkdown) so it can round-trip.
 // `sessionLink(sessionId)` links a timeline entry to its imported session, or null.
 export function entityHtml(entity, link, sessionLink) {
   const parts = [];
@@ -114,12 +157,10 @@ export function entityHtml(entity, link, sessionLink) {
   if (entity.aliases?.length) meta.push(`<strong>Also known as:</strong> ${esc(entity.aliases.join(", "))}`);
   if (entity.status) meta.push(`<strong>Status:</strong> ${esc(humanize(entity.status))}`);
   const props = Object.entries(entity.properties ?? {}).filter(
-    ([k, v]) => k !== "image_url" && v != null && v !== "" && v !== "unknown" && typeof v !== "object"
+    ([k, v]) => k !== "image_url" && k !== "foundry_notes" && v != null && v !== "" && v !== "unknown" && typeof v !== "object"
   );
   for (const [k, v] of props) meta.push(`<strong>${esc(humanize(k))}:</strong> ${esc(v)}`);
   if (meta.length) parts.push(`<p class="kazkar-meta">${meta.join("<br>")}</p>`);
-
-  if (entity.description) parts.push(paragraphs(entity.description, link));
 
   const rels = (entity.relations ?? []).filter((r) => r.source_entity_id === entity.id || r.target_entity_id === entity.id);
   if (rels.length) {
