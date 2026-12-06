@@ -86,9 +86,12 @@ export class KazkarClient {
 
   listCampaigns() { return this.all("list_campaigns", {}, "campaigns"); }
   listSessions(campaignId) { return this.all("list_sessions", { campaign_id: campaignId }, "sessions"); }
-  getRecap(sessionId) { return this.call("get_session_recap", { session_id: sessionId }); }
+  // keep_refs:true so @[Name](uuid) survive into the data — the import turns them
+  // into Foundry content links (otherwise inline cross-links are silently lost),
+  // and the editable description can round-trip them back on push.
+  getRecap(sessionId) { return this.call("get_session_recap", { session_id: sessionId, keep_refs: true }); }
   listLore(campaignId) { return this.all("list_lore_entities", { campaign_id: campaignId }, "entities"); }
-  getEntity(entityId) { return this.call("get_lore_entity", { entity_id: entityId }); }
+  getEntity(entityId) { return this.call("get_lore_entity", { entity_id: entityId, keep_refs: true }); }
 
   // Ask returns either { answer, sources, mode, charged_seconds, campaign } or { error, message }.
   ask(campaignId, question, mode = "regular") {

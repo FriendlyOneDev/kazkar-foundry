@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { KazkarClient, parseRpcBody, extractToolData, KazkarError, parseKazkarCommand } from "../scripts/api.mjs";
-import { richText, sessionPages, entityHtml, imageUrl, sessionName, folderForType } from "../scripts/render.mjs";
+import { richText, sessionPages, entityHtml, imageUrl, sessionName, folderForType, refsToLinks, linksToRefs, hashText, entityDescriptionMarkdown } from "../scripts/render.mjs";
 import { runImport } from "../scripts/import.mjs";
 
 const D = JSON.parse(readFileSync(new URL("./fixtures/data.json", import.meta.url)));
@@ -120,6 +120,48 @@ test("entityHtml renders meta, relations both directions, timeline", () => {
   assert.match(html, /@UUID\[JournalEntry\.SES\]: Gained a magical/);
 });
 
+test("refsToLinks / linksToRefs round-trip entity references", () => {
+  const link = fakeLink(new Map([["16bfa782-b797-4ca4-8965-7b932232628d", "SCR"]]));
+  const md = refsToLinks("Pex trusts @[Scribs](16bfa782-b797-4ca4-8965-7b932232628d) deeply.", link);
+  assert.equal(md, "Pex trusts @UUID[JournalEntry.SCR]{Scribs} deeply.");
+  // No HTML escaping in Markdown source.
+  assert.equal(refsToLinks("a < b & c", null), "a < b & c");
+  // Unknown ref flattens to the plain name.
+  assert.equal(refsToLinks("@[Ghost](00000000-0000-0000-0000-000000000000)", link), "Ghost");
+
+  // Reverse uses the Foundry doc id -> Kazkar id map.
+  const back = linksToRefs(md, new Map([["SCR", "16bfa782-b797-4ca4-8965-7b932232628d"]]));
+  assert.equal(back, "Pex trusts @[Scribs](16bfa782-b797-4ca4-8965-7b932232628d) deeply.");
+  // A link to a non-Kazkar doc (scene, the GM's own journal) degrades to its label.
+  assert.equal(linksToRefs("see @UUID[JournalEntry.XYZ]{Map}", new Map()), "see Map");
+});
+
+test("hashText is stable and change-sensitive", () => {
+  assert.equal(hashText("abc"), hashText("abc"));
+  assert.notEqual(hashText("abc"), hashText("abd"));
+});
+
+test("entityDescriptionMarkdown renders refs as links, empty when no description", () => {
+  const link = fakeLink(new Map([["16bfa782-b797-4ca4-8965-7b932232628d", "SCR"]]));
+  assert.equal(
+    entityDescriptionMarkdown({ description: "Allies with @[Scribs](16bfa782-b797-4ca4-8965-7b932232628d)." }, link),
+    "Allies with @UUID[JournalEntry.SCR]{Scribs}."
+  );
+  assert.equal(entityDescriptionMarkdown({ description: null }, link), "");
+});
+
+test("import splits entity into editable Description (markdown) + read-only Details", async () => {
+  const store = fakeStore();
+  await runImport({ client: fakeClient(), campaign: D.campaign, store });
+  const pex = [...store.docs.values()].find((d) => d.name === "Pex");
+  const desc = pex.pages.get("desc");
+  assert.equal(desc.type, "text");
+  assert.equal(desc.format, "markdown");
+  assert.equal(desc.guard, true);
+  assert.equal(typeof desc.markdown, "string");
+  assert.ok(pex.pages.get("details").html.includes("Timeline"), "details page keeps the timeline");
+});
+
 test("helpers", () => {
   assert.equal(imageUrl(D.entities[0]), "https://kazkar.ai/avatars/portraits/047.webp");
   assert.equal(imageUrl(D.entities[1]), null);
@@ -180,7 +222,7 @@ test("runImport creates folders and cross-linked entries, skips failed sessions"
   const session = byName("2026-02-17 · Under a Cracked Lens, a River Turns Pirate");
   assert.ok(session, "session entry");
   assert.equal(pex.pages.get("img").src, "https://kazkar.ai/avatars/portraits/047.webp");
-  const pexHtml = pex.pages.get("text").html;
+  const pexHtml = pex.pages.get("details").html;
   assert.match(pexHtml, new RegExp(`@UUID\\[JournalEntry\\.${scribs.id}\\]: friend of Pex`));
   assert.match(pexHtml, new RegExp(`@UUID\\[JournalEntry\\.${session.id}\\]: Gained`));
   assert.match(session.pages.get("s0").html, new RegExp(`@UUID\\[JournalEntry\\.${scribs.id}\\]\\{Scribs\\}`));

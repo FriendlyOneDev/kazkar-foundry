@@ -8,7 +8,7 @@
 //   writeEntry(docId, { name, folder, pages: [{ key, name, type: "text"|"image", html?, src? }] }) -> Promise
 //   linkTo(docId, label|null) -> string               (content link markup)
 
-import { folderForType, sessionName, sessionPages, entityHtml, imageUrl, sessionDate } from "./render.mjs";
+import { folderForType, sessionName, sessionPages, entityHtml, entityDescriptionMarkdown, imageUrl, sessionDate } from "./render.mjs";
 
 const pool = async (items, n, fn) => {
   const out = new Array(items.length);
@@ -89,7 +89,12 @@ export async function runImport({ client, campaign, store, sessions: doSessions 
     const pages = [];
     const img = imageUrl(full);
     if (img) pages.push({ key: "img", name: "Portrait", type: "image", src: img });
-    pages.push({ key: "text", name: full.name, type: "text", html: entityHtml(full, link, sessionLink) });
+    // Editable Markdown description (round-trips back on push); `guard` tells the
+    // store not to overwrite it once the GM has edited it.
+    const descMd = entityDescriptionMarkdown(full, link);
+    if (descMd) pages.push({ key: "desc", name: "Description", type: "text", format: "markdown", markdown: descMd, guard: true });
+    // Read-only details (meta, relations, timeline), regenerated each import.
+    pages.push({ key: "details", name: "Details", type: "text", html: entityHtml(full, link, sessionLink) });
     await store.writeEntry(ids.get(e.id), { name: full.name, folder: typeFolders.get(folderForType(e.entity_type)), pages });
     stats.entities++;
     tick(full.name);
