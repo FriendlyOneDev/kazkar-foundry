@@ -12,6 +12,9 @@
     "NoKey": "Add your Kazkar key first. Create one at Dashboard → Connections on kazkar.ai (read-only is enough), then paste it in the module settings.",
     "OpenSettings": "Open settings",
     "NoCampaigns": "Kazkar: no campaigns found for this key.",
+    "AskNoCampaign": "Ask a campaign first: open the Journal sidebar and Import from Kazkar, then try /kazkar <question>.",
+    "AskThinking": "Kazkar is thinking about: {question}",
+    "AskSources": "Sources",
     "Settings": {
       "ApiKey": "Kazkar key",
       "ApiKeyHint": "Personal key from kazkar.ai → Dashboard → Connections. Stored in this browser only.",

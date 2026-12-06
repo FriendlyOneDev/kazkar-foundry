@@ -89,4 +89,29 @@ export class KazkarClient {
   getRecap(sessionId) { return this.call("get_session_recap", { session_id: sessionId }); }
   listLore(campaignId) { return this.all("list_lore_entities", { campaign_id: campaignId }, "entities"); }
   getEntity(entityId) { return this.call("get_lore_entity", { entity_id: entityId }); }
+
+  // Ask returns either { answer, sources, mode, charged_seconds, campaign } or { error, message }.
+  ask(campaignId, question, mode = "regular") {
+    return this.call("ask_campaign", { campaign_id: campaignId, question, mode });
+  }
+
+  // Push a GM's edits back. Only the fields given are changed; properties are shallow-merged.
+  updateEntity(entityId, fields) {
+    return this.call("update_lore_entity", { entity_id: entityId, ...fields });
+  }
+}
+
+// Parse a Kazkar chat command. Returns { question, mode } or null if `text` isn't one.
+// Forms: "/kazkar <question>", "/kazkar ultra <question>" (also accepts /ask).
+export function parseKazkarCommand(text) {
+  const m = String(text ?? "").match(/^\s*\/(?:kazkar|ask)\b\s*(.*)$/is);
+  if (!m) return null;
+  let rest = m[1].trim();
+  let mode = "regular";
+  const ultra = rest.match(/^ultra\b\s*(.*)$/is);
+  if (ultra) {
+    mode = "ultra";
+    rest = ultra[1].trim();
+  }
+  return rest ? { question: rest, mode } : null;
 }

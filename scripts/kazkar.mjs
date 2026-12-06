@@ -1,9 +1,9 @@
 // Foundry entry point: settings, the "Import from Kazkar" button and dialog, and the
 // journal store adapter used by runImport.
 
-import { KazkarClient, DEFAULT_ENDPOINT } from "./api.mjs";
+import { KazkarClient, DEFAULT_ENDPOINT, parseKazkarCommand } from "./api.mjs";
 import { runImport } from "./import.mjs";
-import { esc } from "./render.mjs";
+import { esc, paragraphs } from "./render.mjs";
 
 const ID = "kazkar";
 const t = (k, data) => (data ? game.i18n.format(`KAZKAR.${k}`, data) : game.i18n.localize(`KAZKAR.${k}`));
@@ -180,6 +180,41 @@ export function journalStore() {
   };
 }
 
+// /kazkar <question>  (or /kazkar ultra <question>) — ask the last-imported campaign.
+// Returning false stops Foundry from posting the raw command as a message.
+Hooks.on("chatMessage", (_log, text) => {
+  const cmd = parseKazkarCommand(text);
+  if (!cmd) return;
+  runAsk(cmd.question, cmd.mode);
+  return false;
+});
+
+async function runAsk(question, mode) {
+  const whisper = [game.user.id];
+  const speaker = { alias: "Kazkar" };
+  const say = (html) => ChatMessage.create({ content: html, whisper, speaker });
+
+  if (!game.settings.get(ID, "apiKey")) return say(`<p>${esc(t("NoKey"))}</p>`);
+  const campaignId = game.settings.get(ID, "lastCampaign");
+  if (!campaignId) return say(`<p>${esc(t("AskNoCampaign"))}</p>`);
+
+  await say(`<p><em>${esc(t("AskThinking", { question }))}</em></p>`);
+  let res;
+  try {
+    res = await client().ask(campaignId, question, mode);
+  } catch (e) {
+    return say(`<p>Kazkar: ${esc(e.message)}</p>`);
+  }
+  if (!res || res.error) return say(`<p>${esc(res?.message || "Kazkar could not answer that.")}</p>`);
+
+  const sources = Array.isArray(res.sources) && res.sources.length
+    ? `<p class="kazkar-ask-sources"><strong>${esc(t("AskSources"))}:</strong> ${res.sources.map((s) => esc(s.label)).filter(Boolean).join(", ")}</p>`
+    : "";
+  return say(
+    `<div class="kazkar-ask"><p class="kazkar-ask-q"><strong>${esc(question)}</strong></p>${paragraphs(res.answer)}${sources}</div>`
+  );
+}
+
 Hooks.once("ready", () => {
-  game.modules.get(ID).api = { openImportDialog };
+  game.modules.get(ID).api = { openImportDialog, ask: runAsk };
 });

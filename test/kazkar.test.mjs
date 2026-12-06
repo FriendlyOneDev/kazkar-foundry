@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { KazkarClient, parseRpcBody, extractToolData, KazkarError } from "../scripts/api.mjs";
+import { KazkarClient, parseRpcBody, extractToolData, KazkarError, parseKazkarCommand } from "../scripts/api.mjs";
 import { richText, sessionPages, entityHtml, imageUrl, sessionName, folderForType } from "../scripts/render.mjs";
 import { runImport } from "../scripts/import.mjs";
 
@@ -49,6 +49,32 @@ test("client maps 401 and missing key to readable errors", async () => {
   assert.throws(() => new KazkarClient(""), KazkarError);
   const c = new KazkarClient("k", { fetchImpl: async () => ({ ok: false, status: 401, text: async () => "" }) });
   await assert.rejects(c.listCampaigns(), /rejected the key/);
+});
+
+test("parseKazkarCommand parses question and ultra mode, ignores non-commands", () => {
+  assert.deepEqual(parseKazkarCommand("/kazkar who is Pex?"), { question: "who is Pex?", mode: "regular" });
+  assert.deepEqual(parseKazkarCommand("/ask ultra what happened last session"), { question: "what happened last session", mode: "ultra" });
+  assert.deepEqual(parseKazkarCommand("  /KAZKAR  Ultra  recap "), { question: "recap", mode: "ultra" });
+  assert.equal(parseKazkarCommand("/kazkar"), null, "no question");
+  assert.equal(parseKazkarCommand("/kazkar   "), null, "blank question");
+  assert.equal(parseKazkarCommand("just a normal message"), null);
+  assert.equal(parseKazkarCommand("/kazkarize things"), null, "word boundary: not a command");
+});
+
+test("ask and updateEntity send the right tool calls", async () => {
+  const calls = [];
+  const fetchImpl = async (_url, init) => {
+    const body = JSON.parse(init.body);
+    calls.push(body.params);
+    return okResponse(rpc({ structuredContent: { answer: "ok", sources: [] } }));
+  };
+  const c = new KazkarClient("kzk_mcp_x", { fetchImpl });
+  await c.ask("camp-1", "who is Pex?", "ultra");
+  await c.updateEntity("ent-1", { name: "Pex the Bold", properties: { foundry_notes: "hi" } });
+  assert.equal(calls[0].name, "ask_campaign");
+  assert.deepEqual(calls[0].arguments, { campaign_id: "camp-1", question: "who is Pex?", mode: "ultra" });
+  assert.equal(calls[1].name, "update_lore_entity");
+  assert.deepEqual(calls[1].arguments, { entity_id: "ent-1", name: "Pex the Bold", properties: { foundry_notes: "hi" } });
 });
 
 // ---- render ----------------------------------------------------------------
